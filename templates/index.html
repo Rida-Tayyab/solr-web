@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Solr Smart Search</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Smart Solr Search Engine</h1>
+
+        <form method="GET" class="search-box">
+            <input type="text" name="q" placeholder="Search products..." value="{{ query }}">
+            <select name="brand">
+                <option value="">All Brands</option>
+                <option value="Apple" {% if brand=='Apple' %}selected{% endif %}>Apple</option>
+                <option value="Samsung" {% if brand=='Samsung' %}selected{% endif %}>Samsung</option>
+                <option value="Dell" {% if brand=='Dell' %}selected{% endif %}>Dell</option>
+                <option value="Sony" {% if brand=='Sony' %}selected{% endif %}>Sony</option>
+            </select>
+            <select name="sort">
+                <option value="">Sort</option>
+                <option value="price asc" {% if sort=='price asc' %}selected{% endif %}>Price ↑</option>
+                <option value="price desc" {% if sort=='price desc' %}selected{% endif %}>Price ↓</option>
+            </select>
+            <button type="submit">Search</button>
+        </form>
+
+        <p class="meta">Results found: {{ numFound }}</p>
+
+        {% for doc in docs %}
+        <div class="card">
+            <h2>{{ doc.name[0] if doc.name is iterable and doc.name is not string else doc.name }}</h2>
+            <p><b>Brand:</b> {{ doc.brand[0] if doc.brand is iterable and doc.brand is not string else doc.brand }}</p>
+            <p><b>Category:</b> {{ doc.category[0] if doc.category is iterable and doc.category is not string else doc.category }}</p>
+            <p><b>Price:</b> ${{ doc.price[0] if doc.price is iterable and doc.price is not string else doc.price }}</p>
+            <p>
+                {% if doc.id in highlights and highlights[doc.id].description is defined %}
+                    {{ highlights[doc.id].description[0] | safe }}
+                {% else %}
+                    {{ doc.description[0] if doc.description is iterable and doc.description is not string else doc.description }}
+                {% endif %}
+            </p>
+        </div>
+        {% endfor %}
+
+        <div class="pagination">
+            {% if page > 0 %}
+                <a href="?q={{ query }}&brand={{ brand }}&sort={{ sort }}&page={{ page-1 }}">⬅ Prev</a>
+            {% endif %}
+            <span>Page {{ page + 1 }}</span>
+            {% if (page+1)*rows < numFound %}
+                <a href="?q={{ query }}&brand={{ brand }}&sort={{ sort }}&page={{ page+1 }}">Next ➡</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
